@@ -1,0 +1,32 @@
+# This workflow will run on all commits pushed to the main branch with permissions to read the repository contents 
+# and push packages to the GitHub Container Registry.
+name: Docker Publish
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+# This job checks out the repository code, authenticates to the GitHub Container Registry using `GITHUB_TOKEN`, 
+# builds the Docker image, and publishes it to the registry under your GitHub account.
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        run: |
+          docker build . --tag ghcr.io/salvatoremagnotta-usda/skills-publish-docker-images/stackoverflown:main
+          docker push ghcr.io/salvatoremagnotta-usda/skills-publish-docker-images/stackoverflown:main       
